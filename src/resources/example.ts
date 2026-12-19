@@ -53,9 +53,7 @@ export interface NewExample {
  * `GET /examples`. One page of examples, with the API's pagination envelope
  * left intact because the caller needs `meta` to ask for the next page.
  */
-export function listExamples(
-	query: ListExamplesQuery = {}
-): Operation<ExampleListResponse> {
+export function listExamples(query: ListExamplesQuery = {}): Operation<ExampleListResponse> {
 	return {
 		method: "GET",
 		path: "/examples",

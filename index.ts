@@ -4,13 +4,19 @@
 // The `.js` extension is required: under `nodenext` resolution the specifier
 // must match the emitted file, not the `.ts` source.
 
-export { ApiClient } from "./src/client.js";
 export type {
 	ApiClientOptions,
 	RequestOptions,
 	Transport,
 } from "./src/client.js";
-
+export { ApiClient } from "./src/client.js";
+export { readJson } from "./src/decode.js";
+export {
+	ApiError,
+	DecodeError,
+	HttpError,
+	TransportError,
+} from "./src/errors.js";
 export type {
 	HttpMethod,
 	Operation,
@@ -19,25 +25,15 @@ export type {
 	RequestBody,
 	RequestHeaders,
 } from "./src/operation.js";
-
-export { readJson } from "./src/decode.js";
-
-export {
-	ApiError,
-	DecodeError,
-	HttpError,
-	TransportError,
-} from "./src/errors.js";
-
-// Example resource. Delete these two exports along with src/resources/example.ts.
-export {
-	createExample,
-	getExample,
-	listExamples,
-} from "./src/resources/example.js";
 export type {
 	Example,
 	ExampleListResponse,
 	ListExamplesQuery,
 	NewExample,
+} from "./src/resources/example.js";
+// Example resource. Delete these two exports along with src/resources/example.ts.
+export {
+	createExample,
+	getExample,
+	listExamples,
 } from "./src/resources/example.js";

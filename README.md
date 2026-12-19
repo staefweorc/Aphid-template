@@ -186,7 +186,7 @@ decorator, which can set the header per attempt.
 
 ## Getting started from this template
 
-1. Copy this directory, run `git init` (if needed), then `npm install`, which
+1. Copy this directory, run `git init` (if needed), then `bun install`, which
    also installs the git hooks via the `prepare` script.
 2. Update `package.json` (`name`, `description`, `repository`, `keywords`).
 3. Replace `src/resources/example.ts` with your first resource, then update the
@@ -198,14 +198,15 @@ decorator, which can set the header per attempt.
 
 | Script | What it does |
 | --- | --- |
-| `npm run build` | Compile `src/` + `index.ts` to `dist/` with type declarations. |
-| `npm run typecheck` | Type-check the sources and the tests without emitting. |
-| `npm run lint` | Run ESLint. |
-| `npm run lint:fix` | Run ESLint and auto-fix what it can. |
-| `npm test` | Run the test suite against the sources with the Node test runner via `tsx`. |
-| `npm run test:dist` | Build, then run the tests that import `dist/` the way a consumer does. |
-| `npm run docs` | Generate HTML API docs into `docs/` with TypeDoc. |
-| `npm run changelog` | Regenerate `CHANGELOG.md` from the commit history with git-cliff. |
+| `bun run build` | Compile `src/` + `index.ts` to `dist/` with type declarations. |
+| `bun run typecheck` | Type-check the sources and the tests without emitting. |
+| `bun run lint` | Run Biome (lint, format and import order checks). |
+| `bun run lint:fix` | Run Biome and apply its fixes. |
+| `bun run format` | Format the code with Biome. |
+| `bun run test` | Run the suite under Bun's test runner, then under Node's via `tsx` (`test:bun`, `test:node`). |
+| `bun run test:dist` | Build, then run the tests that import `dist/` the way a consumer does. |
+| `bun run docs` | Generate HTML API docs into `docs/` with TypeDoc. |
+| `bun run changelog` | Regenerate `CHANGELOG.md` from the commit history with git-cliff. |
 
 ## Project layout
 
@@ -224,11 +225,11 @@ decorator, which can set the header per attempt.
 │   ├── client.test.ts
 │   ├── example.test.ts
 │   ├── dist/
-│   │   └── public-api.test.js  # consumes the build output (npm run test:dist)
+│   │   └── public-api.test.js  # consumes the build output (bun run test:dist)
 │   └── tsconfig.json
-├── eslint.config.mjs
+├── biome.jsonc
 ├── tsconfig.json
-├── typedoc.json                # TypeDoc config (npm run docs)
+├── typedoc.json                # TypeDoc config (bun run docs)
 ├── commitlint.config.js        # Conventional Commits rules
 ├── cliff.toml                  # git-cliff changelog config
 ├── lefthook.yml                # git hooks (lint + commitlint)
@@ -247,23 +248,22 @@ decorator, which can set the header per attempt.
   `verbatimModuleSyntax`, and `sideEffects: false`. Internal imports carry the
   `.js` extension because the specifier must match the emitted file.
 - **Runtime**: needs `fetch`, `Request`, `Response`, `Headers` and `URL` as
-  globals. It imports no `node:` built-ins and reads no `process`. CI runs Node
-  22 and 24 on Linux, macOS and Windows; `engines` records that floor.
-- **Testing**: Node's built-in test runner (`node:test` / `node:assert`) run
-  against TypeScript via [`tsx`](https://tsx.is), plus a JavaScript suite under
+  globals. It imports no `node:` built-ins and reads no `process`. CI runs Bun on
+  Linux, macOS and Windows and Node 26 LTS on Linux; `engines` records that floor.
+- **Testing**: `node:test` / `node:assert` tests run under Bun's test runner and
+  under Node via [`tsx`](https://tsx.is), plus a JavaScript suite under
   `tests/dist/` that imports the build output.
-- **Linting**: flat ESLint config on `@eslint/js` and `typescript-eslint`
-  recommended sets, plus project rules (tabs, double quotes, `no-console`,
-  ignore-pattern-aware unused checks, return-type hints).
+- **Linting and formatting**: [Biome](https://biomejs.dev) with the recommended
+  rules plus `no-console` and `useConst` (tabs, double quotes).
 - **API docs**: [TypeDoc](https://typedoc.org) renders the TSDoc comments into
-  `docs/` (`npm run docs`).
+  `docs/` (`bun run docs`).
 - **Conventional Commits**: `commitlint` enforces the
   [Conventional Commits](https://www.conventionalcommits.org) format, and
   [git-cliff](https://git-cliff.org) turns that history into a `CHANGELOG.md`
-  (`npm run changelog`).
-- **Git hooks**: [lefthook](https://lefthook.dev) runs ESLint on staged files
+  (`bun run changelog`).
+- **Git hooks**: [lefthook](https://lefthook.dev) runs Biome on staged files
   before commit and lints the commit message. Installed by the `prepare` script
-  on `npm install`, which needs a git repository, so run `git init` first if you
+  on `bun install`, which needs a git repository, so run `git init` first if you
   copied the directory.
 - **Dependabot**: daily npm + GitHub Actions update PRs.
 
@@ -274,10 +274,17 @@ Only `dist/` is published (`"files": ["dist"]` in `package.json`, with
 settings:
 
 ```sh
-npm run build
+bun run build
 npm publish   # with whatever registry/auth settings you use
 ```
 
 To cut a release first, `./release.sh v[X.Y.Z]` bumps the version in
 `package.json`, regenerates `CHANGELOG.md`, commits, and creates an annotated
 tag. Then `git push && git push --tags` and publish as above.
+
+## TypeScript 7
+
+`tsc` is TypeScript 7 (the native compiler), installed as `typescript7`. The
+`typescript` name points at `@typescript/typescript6` because TypeDoc still
+loads the TypeScript 6 JavaScript API, which TypeScript 7 does not ship. Drop
+the alias once TypeDoc supports TypeScript 7.
