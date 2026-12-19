@@ -194,20 +194,6 @@ decorator, which can set the header per attempt.
    `tests/dist/public-api.test.js`, which records what the package exports.
 4. Add tests under `tests/` as `*.test.ts`.
 
-## Scripts
-
-| Script | What it does |
-| --- | --- |
-| `bun run build` | Compile `src/` + `index.ts` to `dist/` with type declarations. |
-| `bun run typecheck` | Type-check the sources and the tests without emitting. |
-| `bun run lint` | Run Biome (lint, format and import order checks). |
-| `bun run lint:fix` | Run Biome and apply its fixes. |
-| `bun run format` | Format the code with Biome. |
-| `bun run test` | Run the suite under Bun's test runner, then under Node's via `tsx` (`test:bun`, `test:node`). |
-| `bun run test:dist` | Build, then run the tests that import `dist/` the way a consumer does. |
-| `bun run docs` | Generate HTML API docs into `docs/` with TypeDoc. |
-| `bun run changelog` | Regenerate `CHANGELOG.md` from the commit history with git-cliff. |
-
 ## Project layout
 
 ```
